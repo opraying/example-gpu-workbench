@@ -1,0 +1,1307 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Holt · macOS chrome 能力矩阵</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0a0c10;
+      --panel: #12161d;
+      --panel2: #171c25;
+      --line: #2a3444;
+      --text: #e7eef8;
+      --muted: #8b9bb0;
+      --accent: #7dd3fc;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --bad: #f87171;
+      --chip: #243041;
+      font:
+        13px/1.45 ui-sans-serif,
+        system-ui,
+        -apple-system,
+        sans-serif;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    header.app {
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, #121820, transparent);
+    }
+    header.app h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 650;
+      letter-spacing: 0.01em;
+    }
+    header.app p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      max-width: 90ch;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(280px, 340px) 1fr;
+      gap: 0;
+      min-height: calc(100vh - 78px);
+    }
+    @media (max-width: 960px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .controls {
+      border-right: 1px solid var(--line);
+      background: var(--panel);
+      padding: 14px 14px 28px;
+      overflow: auto;
+    }
+    .stage {
+      padding: 18px 20px 32px;
+      overflow: auto;
+      background:
+        radial-gradient(80% 50% at 50% 0%, rgba(56, 120, 180, 0.12), transparent 55%), var(--bg);
+    }
+    .group {
+      margin-bottom: 14px;
+    }
+    .group h2 {
+      margin: 0 0 8px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 650;
+    }
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    button.preset,
+    button.reset {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--panel2);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font: inherit;
+    }
+    button.preset:hover,
+    button.reset:hover {
+      border-color: #3d4d63;
+    }
+    button.preset.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: #132231;
+    }
+    button.preset.planned {
+      border-style: dashed;
+      color: var(--muted);
+      opacity: 0.92;
+    }
+    button.preset.planned.active {
+      border-color: var(--warn);
+      color: var(--warn);
+      background: #2a2210;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4px;
+      margin-bottom: 8px;
+    }
+    label.field {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    select,
+    input[type="text"] {
+      width: 100%;
+      background: var(--panel2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 7px 9px;
+      font: inherit;
+    }
+    .toggles {
+      display: grid;
+      gap: 6px;
+    }
+    .toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: var(--panel2);
+      border: 1px solid transparent;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle:hover {
+      border-color: var(--line);
+    }
+    .toggle input {
+      accent-color: var(--accent);
+    }
+    .toggle .hint {
+      margin-left: auto;
+      font-size: 10px;
+      color: #6b7c91;
+    }
+    .mutex {
+      margin-top: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #3a3420;
+      background: #1a1710;
+      color: #fde68a;
+      font-size: 12px;
+    }
+    .mutex.ok {
+      border-color: #1f3a30;
+      background: #0f1c18;
+      color: #a7f3d0;
+    }
+    .mutex.bad {
+      border-color: #3f1d1d;
+      background: #1a1010;
+      color: #fecaca;
+    }
+    .mutex ul {
+      margin: 6px 0 0;
+      padding-left: 18px;
+    }
+    .out {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 10px;
+      background: #0d1117;
+      border: 1px solid var(--line);
+      font-family: ui-monospace, Menlo, monospace;
+      font-size: 11px;
+      color: #c9d7ea;
+      white-space: pre-wrap;
+    }
+    .stage-top {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--chip);
+      color: var(--accent);
+      font-size: 11px;
+    }
+    .pill span {
+      color: var(--muted);
+    }
+    .win-wrap {
+      max-width: 760px;
+    }
+    .win {
+      position: relative;
+      height: 360px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #3a4658;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
+      background: #1a222d;
+    }
+    .win.glass {
+      background:
+        radial-gradient(120% 80% at 15% 0%, rgba(90, 150, 230, 0.28), transparent 50%),
+        linear-gradient(165deg, #1c2738, #10161f 65%);
+    }
+    .win.hud {
+      background: linear-gradient(180deg, #151b24, #0c1016);
+      border-color: #4b5568;
+    }
+    .lights {
+      position: absolute;
+      left: 14px;
+      top: 16px;
+      display: flex;
+      gap: 7px;
+      z-index: 5;
+    }
+    .lights i {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: block;
+      box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.35);
+    }
+    .r {
+      background: #ff5f57;
+    }
+    .y {
+      background: #febc2e;
+    }
+    .g {
+      background: #28c840;
+    }
+    .sys-titlebar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 36px;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      padding: 0 14px 0 72px;
+      font-size: 12px;
+      color: #c5d0de;
+      background: linear-gradient(#2a3340, #232b36);
+      border-bottom: 1px solid #3a4658;
+    }
+    .sys-titlebar.transparent {
+      height: 52px;
+      background: rgba(30, 38, 50, 0.55);
+      backdrop-filter: blur(12px);
+      border-bottom-color: transparent;
+      color: #d7e3f2;
+    }
+    .sys-titlebar.hidden {
+      display: none;
+    }
+    .toolbar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 52px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px 0 72px;
+      background: linear-gradient(rgba(38, 47, 60, 0.94), rgba(38, 47, 60, 0.72));
+      backdrop-filter: blur(12px);
+      font-size: 11px;
+      color: #aeb9c9;
+    }
+    .toolbar.below-title {
+      top: 36px;
+      height: 40px;
+      padding-top: 0;
+    }
+    .chip {
+      padding: 4px 9px;
+      border-radius: 7px;
+      background: #354255;
+      color: #d5deea;
+    }
+    .guest-header {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 52px;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px 0 87px;
+      font-size: 12px;
+      color: #7dd3fc;
+      font-weight: 650;
+    }
+    .guest-header.center-only {
+      padding-left: 14px;
+      left: var(--side-w, 0px);
+    }
+    .guest-header .btn {
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.18);
+      color: #cbd5e1;
+      font-weight: 500;
+      font-size: 11px;
+    }
+    .titleband {
+      position: absolute;
+      left: 87px;
+      top: 10px;
+      z-index: 4;
+      font-size: 12px;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+    .titleband .kicker {
+      color: #94a3b8;
+      font-weight: 500;
+      font-size: 10px;
+      margin-right: 6px;
+    }
+    .titleband.fit {
+      left: 72px;
+      top: 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .body {
+      display: flex;
+      height: 100%;
+    }
+    .side {
+      width: 120px;
+      flex: 0 0 120px;
+      border-right: 1px solid #314054;
+      background: rgba(30, 39, 51, 0.92);
+      padding: 58px 10px 10px;
+      font-size: 11px;
+      color: #8fa0b5;
+    }
+    .side.glassish {
+      background: rgba(40, 60, 90, 0.35);
+      backdrop-filter: blur(8px);
+    }
+    .trail {
+      width: 132px;
+      flex: 0 0 132px;
+      border-left: 1px solid #314054;
+      background: rgba(30, 39, 51, 0.92);
+      padding: 58px 10px 10px;
+      font-size: 11px;
+      color: #8fa0b5;
+    }
+    .content {
+      flex: 1;
+      min-width: 0;
+      padding: 16px;
+      color: #9eb0c6;
+      font-size: 12px;
+      position: relative;
+    }
+    .content.pad-top {
+      padding-top: 64px;
+    }
+    .content.plate {
+      background: #121820;
+    }
+    .legend {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 8px;
+      max-width: 760px;
+    }
+    .legend div {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .legend b {
+      color: var(--text);
+      display: block;
+      margin-bottom: 2px;
+    }
+    .sa {
+      font-family: ui-monospace, Menlo, monospace;
+      color: var(--accent);
+    }
+  </style>
+  <body>
+    <header class="app">
+      <h1>Holt · macOS chrome 能力矩阵（可交互）</h1>
+      <p>
+        点左侧参数看右侧窗口：系统 titlebar / toolbar / guest header / sidebar 如何叠在一起。对应
+        <code>architecture/windows.md</code> Public chrome matrix 与 <code>holt/window</code> /
+        <code>ChromelessHeader</code>。主窗保持系统 window shadow；拖拽用
+        <code>app-region-drag</code> / <code>app-region-no-drag</code>（不是
+        <code>movableByWindowBackground</code>）；无 sidebar/trailing cap 时 guest
+        自绘列也合法。虚线 <b>Panel / borderless (planned)</b> 卡是设计占位，不假装已导出
+        <code>styleMask</code>。<code>NSPanel</code> 路线另议。
+      </p>
+    </header>
+    <div class="layout">
+      <aside class="controls">
+        <div class="group">
+          <h2>Recipes（一键）</h2>
+          <div class="presets" id="presets"></div>
+          <button class="reset" type="button" id="reset">重置到 Chromeless（atelier）</button>
+        </div>
+
+        <div class="group">
+          <h2>windowChrome preset</h2>
+          <div class="row">
+            <label class="field" for="preset">preset（显式字段优先）</label>
+            <select id="preset">
+              <option value="">（无 / 只用显式）</option>
+              <option value="macos">macos</option>
+              <option value="opaque">opaque</option>
+              <option value="glass">glass</option>
+              <option value="glass-sidebar">glass-sidebar</option>
+              <option value="glass-hud">glass-hud</option>
+              <option value="glass-popover">glass-popover</option>
+              <option value="glass-sheet">glass-sheet</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="group">
+          <h2>Titlebar</h2>
+          <div class="row">
+            <label class="field" for="titlebarStyle">titlebarStyle</label>
+            <select id="titlebarStyle">
+              <option value="default">default（实心标题）</option>
+              <option value="transparent">transparent（scroll-under）</option>
+              <option value="hidden">hidden（无系统标题字符串）</option>
+            </select>
+          </div>
+          <div class="toggles">
+            <label class="toggle"
+              ><input type="checkbox" id="transparent" /> transparent
+              <span class="hint">可关：opaque plate</span></label
+            >
+          </div>
+          <div class="row" style="margin-top: 8px">
+            <label class="field" for="titlebarSeparatorStyle">titlebarSeparatorStyle</label>
+            <select id="titlebarSeparatorStyle">
+              <option value="automatic">automatic</option>
+              <option value="none">none</option>
+              <option value="line">line</option>
+              <option value="shadow">shadow</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="group">
+          <h2>Toolbar / material</h2>
+          <div class="toggles">
+            <label class="toggle"
+              ><input type="checkbox" id="runtimeToolbar" checked /> configure toolbar
+              <span class="hint">runtime show/hide</span></label
+            >
+          </div>
+          <div class="row">
+            <label class="field" for="toolbarStyle">toolbarStyle（默认 unified）</label>
+            <select id="toolbarStyle">
+              <option value="unified">unified</option>
+              <option value="unifiedCompact">unifiedCompact</option>
+              <option value="expanded">expanded</option>
+              <option value="automatic">automatic</option>
+            </select>
+          </div>
+          <div class="row">
+            <label class="field" for="windowMaterial">windowMaterial</label>
+            <select id="windowMaterial">
+              <option value="">（无 / 跟 preset）</option>
+              <option value="under-window">under-window</option>
+              <option value="sidebar">sidebar</option>
+              <option value="hud">hud</option>
+              <option value="popover">popover</option>
+              <option value="sheet">sheet</option>
+              <option value="titlebar">titlebar</option>
+              <option value="header-view">header-view</option>
+              <option value="content-background">content-background</option>
+              <option value="window-background">window-background</option>
+              <option value="menu">menu</option>
+              <option value="selection">selection</option>
+              <option value="full-screen-ui">full-screen-ui</option>
+              <option value="tool-tip">tool-tip</option>
+              <option value="under-page-background">under-page-background</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="group">
+          <h2>chromeCaps</h2>
+          <div class="toggles">
+            <label class="toggle"
+              ><input type="checkbox" id="capToolbar" /> toolbar
+              <span class="hint">统一 NSToolbar</span></label
+            >
+            <label class="toggle"
+              ><input type="checkbox" id="capTitle" /> title
+              <span class="hint">系统标题槽</span></label
+            >
+            <label class="toggle"><input type="checkbox" id="capSidebar" /> sidebar</label>
+            <label class="toggle"><input type="checkbox" id="capTrailing" /> trailing</label>
+            <label class="toggle"
+              ><input type="checkbox" id="capGlass" /> glass（cap ≠ preset）</label
+            >
+            <label class="toggle"
+              ><input type="checkbox" id="emptyCaps" /> 空 caps（看 LEGACY）</label
+            >
+          </div>
+        </div>
+
+        <div class="group">
+          <h2>Guest / 高级</h2>
+          <div class="toggles">
+            <label class="toggle"
+              ><input type="checkbox" id="guestHeader" /> guest header 条
+              <span class="hint">safeArea 自绘</span></label
+            >
+            <label class="toggle"><input type="checkbox" id="titleband" /> native titleband</label>
+          </div>
+          <div class="row" style="margin-top: 8px">
+            <label class="field" for="titlebandH">titleband height</label>
+            <select id="titlebandH">
+              <option value="default">default（灯旁一行）</option>
+              <option value="fit">fit（Bottom 拉高）</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="mutex" class="mutex ok">组合可用</div>
+        <div class="out" id="hostjson"></div>
+      </aside>
+
+      <main class="stage">
+        <div class="stage-top">
+          <div class="pill" id="recipePill"><span>recipe</span> —</div>
+          <div class="pill">
+            <span>safeArea</span> <span class="sa" id="safeArea">t=? l=?</span>
+          </div>
+          <div class="pill"><span>lights over</span> <span id="lightsOver">content lead</span></div>
+        </div>
+        <div class="win-wrap">
+          <div class="win" id="win">
+            <div class="lights"><i class="r"></i><i class="y"></i><i class="g"></i></div>
+            <div class="sys-titlebar" id="sysTitle">App Title</div>
+            <div class="toolbar" id="toolbar" hidden>
+              <span class="chip">◀</span>
+              <span class="chip">Tab A</span>
+              <span class="chip">Tab B</span>
+              <span style="flex: 1"></span>
+              <span class="chip">⚙</span>
+            </div>
+            <div class="titleband" id="titlebandEl" hidden>
+              <span class="kicker">kicker</span>Native title
+            </div>
+            <div class="guest-header" id="guestHeaderEl" hidden>
+              guest HUD · <span class="btn">⌘K</span>
+            </div>
+            <div class="body">
+              <div class="side" id="side" hidden>Sidebar<br />mail / nav<br />rows…</div>
+              <div class="content plate pad-top" id="content">
+                Content area. Change left controls — header / toolbar / titlebar stack updates here.
+              </div>
+              <div class="trail" id="trail" hidden>Trailing<br />inspector<br />pane</div>
+            </div>
+          </div>
+        </div>
+        <div class="legend">
+          <div>
+            <b>系统 titlebar</b>AppKit 标题带（default / transparent）。hidden =
+            不画系统标题字符串，灯仍在。
+          </div>
+          <div>
+            <b>Toolbar</b>NSToolbar 由 <code>toolbar</code> cap（或 LEGACY）安装；<code
+              >toolbarStyle</code
+            >
+            默认 unified。
+          </div>
+          <div>
+            <b>Material / separator</b><code>windowMaterial</code> +
+            <code>titlebarSeparatorStyle</code>；configure 可关 transparent。
+          </div>
+          <div>
+            <b>Guest header</b>自绘条 / <code>ChromelessHeader</code>：<code>h=safeArea.t</code>，有
+            sidebar 时中间栏 <code>l≈0</code>（<code>trafficLightInset=false</code>）。
+          </div>
+          <div><b>Titleband</b>可选 native accessory；atelier 默认用 guest strip。</div>
+          <div>
+            <b>Panel / borderless (planned)</b>IME / palette / HUD <code>NSPanel</code> —
+            设计中；主窗保持 titled + FSCV，不在此矩阵假装已支持。
+          </div>
+          <div>
+            <b>Shadow / drag / guest columns</b>主窗保留系统 shadow（无
+            <code>hasShadow</code> 导出）；拖拽 = <code>app-region-*</code>；无 sidebar/trailing
+            cap（或 <code>native={false}</code>）时 guest 自绘列 OK。
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const PRESET_EXPAND = {
+        macos: { titlebarStyle: "transparent" },
+        opaque: { titlebarStyle: "default" },
+        glass: { titlebarStyle: "transparent", material: "under-window" },
+        "glass-sidebar": { titlebarStyle: "transparent", material: "sidebar" },
+        "glass-hud": { titlebarStyle: "transparent", material: "hud" },
+        "glass-popover": { titlebarStyle: "transparent", material: "popover" },
+        "glass-sheet": { titlebarStyle: "transparent", material: "sheet" },
+      };
+
+      const RECIPES = [
+        {
+          id: "opaque",
+          label: "Opaque",
+          apply: () =>
+            setState({
+              preset: "opaque",
+              titlebarStyle: "default",
+              transparent: false,
+              toolbarStyle: "unified",
+              titlebarSeparatorStyle: "automatic",
+              windowMaterial: "",
+              capToolbar: false,
+              capTitle: true,
+              capSidebar: false,
+              capTrailing: false,
+              capGlass: false,
+              emptyCaps: false,
+              guestHeader: false,
+              titleband: false,
+              titlebandH: "default",
+            }),
+        },
+        {
+          id: "macos",
+          label: "macOS chat",
+          apply: () =>
+            setState({
+              preset: "macos",
+              titlebarStyle: "transparent",
+              transparent: false,
+              toolbarStyle: "unified",
+              titlebarSeparatorStyle: "automatic",
+              windowMaterial: "",
+              capToolbar: true,
+              capTitle: true,
+              capSidebar: true,
+              capTrailing: true,
+              capGlass: true,
+              emptyCaps: false,
+              guestHeader: false,
+              titleband: false,
+              titlebandH: "default",
+            }),
+        },
+        {
+          id: "chromeless",
+          label: "Chromeless",
+          apply: () =>
+            setState({
+              preset: "",
+              titlebarStyle: "hidden",
+              transparent: true,
+              toolbarStyle: "unified",
+              titlebarSeparatorStyle: "none",
+              windowMaterial: "",
+              capToolbar: false,
+              capTitle: false,
+              capSidebar: false,
+              capTrailing: false,
+              capGlass: true,
+              emptyCaps: false,
+              guestHeader: true,
+              titleband: false,
+              titlebandH: "default",
+            }),
+        },
+        {
+          id: "chromeless-side",
+          label: "Chromeless+side",
+          apply: () =>
+            setState({
+              preset: "",
+              titlebarStyle: "hidden",
+              transparent: true,
+              toolbarStyle: "unified",
+              titlebarSeparatorStyle: "none",
+              windowMaterial: "",
+              capToolbar: false,
+              capTitle: false,
+              capSidebar: true,
+              capTrailing: false,
+              capGlass: true,
+              emptyCaps: false,
+              guestHeader: true,
+              titleband: false,
+              titlebandH: "default",
+            }),
+        },
+        {
+          id: "glass",
+          label: "Glass",
+          apply: () =>
+            setState({
+              preset: "glass",
+              titlebarStyle: "transparent",
+              transparent: true,
+              toolbarStyle: "unified",
+              titlebarSeparatorStyle: "automatic",
+              windowMaterial: "under-window",
+              capToolbar: false,
+              capTitle: false,
+              capSidebar: false,
+              capTrailing: false,
+              capGlass: true,
+              emptyCaps: false,
+              guestHeader: true,
+              titleband: false,
+              titlebandH: "default",
+            }),
+        },
+        {
+          id: "titled-toolbar",
+          label: "Titled+toolbar",
+          apply: () =>
+            setState({
+              preset: "opaque",
+              titlebarStyle: "default",
+              transparent: false,
+              toolbarStyle: "unified",
+              titlebarSeparatorStyle: "automatic",
+              windowMaterial: "",
+              capToolbar: true,
+              capTitle: true,
+              capSidebar: false,
+              capTrailing: false,
+              capGlass: false,
+              emptyCaps: false,
+              guestHeader: false,
+              titleband: false,
+              titlebandH: "default",
+            }),
+        },
+        {
+          id: "compact-toolbar",
+          label: "UnifiedCompact",
+          apply: () =>
+            setState({
+              preset: "macos",
+              titlebarStyle: "transparent",
+              transparent: false,
+              toolbarStyle: "unifiedCompact",
+              titlebarSeparatorStyle: "automatic",
+              windowMaterial: "",
+              capToolbar: true,
+              capTitle: true,
+              capSidebar: true,
+              capTrailing: false,
+              capGlass: true,
+              emptyCaps: false,
+              guestHeader: false,
+              titleband: false,
+              titlebandH: "default",
+            }),
+        },
+        {
+          id: "legacy",
+          label: "空 caps LEGACY",
+          apply: () =>
+            setState({
+              preset: "macos",
+              titlebarStyle: "transparent",
+              transparent: false,
+              toolbarStyle: "unified",
+              titlebarSeparatorStyle: "automatic",
+              windowMaterial: "",
+              capToolbar: false,
+              capTitle: false,
+              capSidebar: false,
+              capTrailing: false,
+              capGlass: false,
+              emptyCaps: true,
+              guestHeader: false,
+              titleband: false,
+              titlebandH: "default",
+              plannedPanel: false,
+            }),
+        },
+        {
+          id: "panel-planned",
+          label: "Panel / borderless (planned)",
+          planned: true,
+          apply: () =>
+            setState({
+              // Design card only — keeps a glass-hud chromeless visual as analogy,
+              // but flags plannedPanel so HostBoot preview / mutex stay honest.
+              preset: "glass-hud",
+              titlebarStyle: "hidden",
+              transparent: true,
+              toolbarStyle: "unified",
+              titlebarSeparatorStyle: "none",
+              windowMaterial: "hud",
+              capToolbar: false,
+              capTitle: false,
+              capSidebar: false,
+              capTrailing: false,
+              capGlass: true,
+              emptyCaps: false,
+              guestHeader: true,
+              titleband: false,
+              titlebandH: "default",
+              plannedPanel: true,
+            }),
+        },
+      ];
+
+      const els = {
+        preset: document.getElementById("preset"),
+        titlebarStyle: document.getElementById("titlebarStyle"),
+        transparent: document.getElementById("transparent"),
+        toolbarStyle: document.getElementById("toolbarStyle"),
+        titlebarSeparatorStyle: document.getElementById("titlebarSeparatorStyle"),
+        windowMaterial: document.getElementById("windowMaterial"),
+        runtimeToolbar: document.getElementById("runtimeToolbar"),
+        capToolbar: document.getElementById("capToolbar"),
+        capTitle: document.getElementById("capTitle"),
+        capSidebar: document.getElementById("capSidebar"),
+        capTrailing: document.getElementById("capTrailing"),
+        capGlass: document.getElementById("capGlass"),
+        emptyCaps: document.getElementById("emptyCaps"),
+        guestHeader: document.getElementById("guestHeader"),
+        titleband: document.getElementById("titleband"),
+        titlebandH: document.getElementById("titlebandH"),
+      };
+
+      /** Design-only flag for the Panel / borderless (planned) card — not a HostBoot field. */
+      let plannedPanel = false;
+
+      function getState() {
+        return {
+          preset: els.preset.value,
+          titlebarStyle: els.titlebarStyle.value,
+          transparent: els.transparent.checked,
+          toolbarStyle: els.toolbarStyle.value,
+          runtimeToolbar: els.runtimeToolbar.checked,
+          titlebarSeparatorStyle: els.titlebarSeparatorStyle.value,
+          windowMaterial: els.windowMaterial.value,
+          capToolbar: els.capToolbar.checked,
+          capTitle: els.capTitle.checked,
+          capSidebar: els.capSidebar.checked,
+          capTrailing: els.capTrailing.checked,
+          capGlass: els.capGlass.checked,
+          emptyCaps: els.emptyCaps.checked,
+          guestHeader: els.guestHeader.checked,
+          titleband: els.titleband.checked,
+          titlebandH: els.titlebandH.value,
+          plannedPanel,
+        };
+      }
+
+      function setState(s) {
+        els.preset.value = s.preset ?? "";
+        els.titlebarStyle.value = s.titlebarStyle;
+        els.transparent.checked = !!s.transparent;
+        els.toolbarStyle.value = s.toolbarStyle || "unified";
+        els.runtimeToolbar.checked = s.runtimeToolbar !== false;
+        els.titlebarSeparatorStyle.value = s.titlebarSeparatorStyle || "automatic";
+        els.windowMaterial.value = s.windowMaterial ?? "";
+        els.capToolbar.checked = !!s.capToolbar;
+        els.capTitle.checked = !!s.capTitle;
+        els.capSidebar.checked = !!s.capSidebar;
+        els.capTrailing.checked = !!s.capTrailing;
+        els.capGlass.checked = !!s.capGlass;
+        els.emptyCaps.checked = !!s.emptyCaps;
+        els.guestHeader.checked = !!s.guestHeader;
+        els.titleband.checked = !!s.titleband;
+        els.titlebandH.value = s.titlebandH || "default";
+        plannedPanel = !!s.plannedPanel;
+        // when empty caps on, uncheck individual caps visually but keep LEGACY logic
+        render();
+      }
+
+      function resolveTitlebar(s) {
+        // explicit always wins — select is the explicit field in this playground
+        return s.titlebarStyle;
+      }
+
+      function effectiveCaps(s) {
+        if (s.emptyCaps) {
+          // LEGACY unless titlebarStyle hidden
+          if (s.titlebarStyle === "hidden") return [];
+          return ["toolbar", "title", "tabs", "back"];
+        }
+        const caps = [];
+        if (s.capToolbar) caps.push("toolbar");
+        if (s.capTitle) caps.push("title");
+        if (s.capSidebar) caps.push("sidebar");
+        if (s.capTrailing) caps.push("trailing");
+        if (s.capGlass) caps.push("glass");
+        return caps;
+      }
+
+      function diagnose(s) {
+        const notes = [];
+        let level = "ok";
+        const caps = effectiveCaps(s);
+        const hasToolbar = caps.includes("toolbar");
+        const chromeless = s.titlebarStyle === "hidden";
+
+        if (s.emptyCaps && s.titlebarStyle !== "hidden") {
+          notes.push("空 chromeCaps → LEGACY 注入 toolbar,title,tabs,back（不是「无 chrome」）。");
+          level = "warn";
+        }
+        if (s.emptyCaps && s.titlebarStyle === "hidden") {
+          notes.push("titlebarStyle: hidden 时空 caps 跳过 LEGACY（chromeless 安全）。");
+        }
+        if (chromeless && hasToolbar) {
+          notes.push(
+            "hidden + toolbar：无系统标题字符串，但统一 toolbar 仍在（常见「半 chromeless」）。",
+          );
+          level = level === "bad" ? "bad" : "warn";
+        }
+        if (chromeless && !hasToolbar && !s.guestHeader && !s.titleband) {
+          notes.push(
+            "Chromeless 且无 guest header / titleband：顶带只有三颗灯，窗口难拖——建议开 guest header + app-region-drag。",
+          );
+          level = "warn";
+        }
+        if (s.guestHeader && hasToolbar && s.titlebarStyle === "default") {
+          notes.push(
+            "guest header 叠在实心 titlebar+toolbar 上通常没必要；优先 hidden/transparent。",
+          );
+          level = "warn";
+        }
+        if (s.capGlass && s.preset === "glass") {
+          notes.push(
+            "cap「glass」≠ preset「glass」：前者是控件材质 affordance，后者是整窗 under-window VE。",
+          );
+        }
+        if (s.preset === "glass" && !s.transparent) {
+          notes.push("建议 transparent: true，避免 presenter 把标题带刷成不透明。");
+          level = "warn";
+        }
+        if (s.titleband && hasToolbar) {
+          notes.push(
+            "native titleband 多用于无 toolbar 的透明/hidden 顶带；与统一 toolbar 叠用少见。",
+          );
+          level = "warn";
+        }
+        if (s.plannedPanel) {
+          notes.push(
+            "Panel / borderless (planned)：NSPanel / styleMask borderless / nonactivating / HUD panel — 设计占位，主窗仍是 titled+FSCV；未导出 HostBoot。示意借用 glass-hud，不代表已支持。",
+          );
+          level = "warn";
+        }
+        if (s.capSidebar && chromeless && s.guestHeader) {
+          notes.push(
+            "Chromeless + sidebar：灯在 sidebar 列；中间栏 guest header 不要用窗口 safeArea.l。",
+          );
+        }
+        if (!s.capSidebar && !s.capTrailing) {
+          notes.push(
+            "无 sidebar/trailing cap：guest 可自绘列；主窗仍保留系统 shadow，拖拽用 app-region（非 movableByWindowBackground）。",
+          );
+        }
+        if (!notes.length) notes.push("组合在矩阵内可用。");
+        return { level, notes, caps, hasToolbar };
+      }
+
+      function matchRecipe(s, caps) {
+        if (s.plannedPanel) return "Panel / borderless (planned)";
+        const hasToolbar = caps.includes("toolbar");
+        const hasSide = caps.includes("sidebar");
+        if (s.titlebarStyle === "hidden" && !hasToolbar && s.guestHeader && hasSide)
+          return "Chromeless + sidebar";
+        if (s.titlebarStyle === "hidden" && !hasToolbar && s.guestHeader)
+          return "Chromeless guest header";
+        if (s.preset === "macos" && hasToolbar && hasSide) return "macOS chat";
+        if (s.preset === "glass" || (s.preset.startsWith && s.preset.startsWith("glass"))) {
+          if (s.preset === "glass") return "Whole-window glass";
+          return s.preset;
+        }
+        if (s.titlebarStyle === "default" && hasToolbar) return "Titled + toolbar";
+        if (s.titlebarStyle === "default" && !hasToolbar) return "Opaque / titled, no toolbar";
+        if (s.emptyCaps && s.titlebarStyle !== "hidden") return "LEGACY（空 caps）";
+        return "自定义组合";
+      }
+
+      function render() {
+        const s = getState();
+        const expanded = PRESET_EXPAND[s.preset] || {};
+        const titlebar = resolveTitlebar(s);
+        const diag = diagnose(s);
+        const caps = diag.caps;
+        // runtime configure({ toolbar:false }) clears NSWindow.toolbar even if cap is on.
+        const hasToolbar = diag.hasToolbar && s.runtimeToolbar !== false;
+        const hasSide = caps.includes("sidebar");
+        const hasTrail = caps.includes("trailing");
+        const material =
+          s.windowMaterial ||
+          expanded.material ||
+          (s.preset.startsWith("glass") ? s.preset.replace(/^glass-?/, "") || "under-window" : "");
+
+        // mutex box
+        const mutex = document.getElementById("mutex");
+        mutex.className =
+          "mutex " + (diag.level === "ok" ? "ok" : diag.level === "bad" ? "bad" : "");
+        if (diag.level === "warn") mutex.style.borderColor = "#5c4a1a";
+        mutex.innerHTML =
+          (diag.level === "ok" ? "组合可用" : diag.level === "warn" ? "可用，但有注意点" : "冲突") +
+          "<ul>" +
+          diag.notes.map((n) => `<li>${n}</li>`).join("") +
+          "</ul>";
+
+        // host json
+        const host = {
+          ...(s.preset ? { windowChrome: s.preset } : {}),
+          titlebarStyle: titlebar,
+          ...(s.transparent ? { transparent: true } : { transparent: false }),
+          ...(material ? { windowMaterial: material } : {}),
+          ...(diag.hasToolbar ? { toolbarStyle: s.toolbarStyle || "unified" } : {}),
+          toolbar: s.runtimeToolbar !== false,
+          titlebarSeparatorStyle: s.titlebarSeparatorStyle || "automatic",
+          chromeCaps: s.emptyCaps
+            ? titlebar === "hidden"
+              ? []
+              : "(LEGACY → toolbar,title,tabs,back)"
+            : caps,
+        };
+        document.getElementById("hostjson").textContent = s.plannedPanel
+          ? "// Panel / borderless (planned) — NOT a HostBoot export yet.\n" +
+            "// Target: NSPanel + styleMask (borderless / nonactivating / HUD) for palette / IME / floating HUD.\n" +
+            "// Main shell stays titled + FSCV. Do not fake with product chromeless.\n" +
+            "// Visual below borrows glass-hud chromeless only as analogy.\n" +
+            JSON.stringify({ status: "planned", hostJson: null, analogy: host }, null, 2)
+          : "// 解析后的 HostBoot / configure 示意\n" +
+            JSON.stringify(host, null, 2) +
+            "\n// holt/window: configureWindow expands windowChrome; guest: <ChromelessHeader> / <Titleband>\n" +
+            "// configure({ toolbar }) 可 runtime 装/卸 NSToolbar；transparent:false 可恢复 opaque plate";
+
+        // recipe pill
+        document.getElementById("recipePill").innerHTML =
+          `<span>recipe</span> ${matchRecipe(s, caps)}`;
+
+        // safeArea
+        let t = 0,
+          l = 0;
+        if (titlebar === "default" && !hasToolbar) {
+          t = 28;
+          l = 0;
+        } else if (titlebar === "default" && hasToolbar) {
+          t = 52;
+          l = 0;
+        } else if (titlebar === "transparent") {
+          t = 52;
+          l = 0;
+        } else if (titlebar === "hidden") {
+          t = 52;
+          l = hasSide ? 0 : 87;
+        }
+        if (s.titleband && s.titlebandH === "fit") t = 72;
+        document.getElementById("safeArea").textContent = `t≈${t} l≈${l}`;
+        document.getElementById("lightsOver").textContent =
+          hasSide && titlebar === "hidden" ? "sidebar column" : "window lead / system chrome";
+
+        // window chrome classes
+        const win = document.getElementById("win");
+        win.classList.toggle(
+          "glass",
+          s.preset === "glass" ||
+            s.preset === "glass-sidebar" ||
+            material === "under-window" ||
+            material === "sidebar",
+        );
+        win.classList.toggle(
+          "hud",
+          s.preset === "glass-hud" || s.preset === "glass-popover" || s.preset === "glass-sheet",
+        );
+
+        // system titlebar
+        const sys = document.getElementById("sysTitle");
+        sys.className = "sys-titlebar";
+        if (titlebar === "hidden") {
+          sys.classList.add("hidden");
+        } else if (titlebar === "transparent") {
+          sys.classList.add("transparent");
+          sys.textContent = hasToolbar
+            ? ""
+            : els.capTitle.checked || !s.emptyCaps
+              ? "App Title"
+              : "";
+          // with toolbar, title string often hidden visually under unified bar
+          if (hasToolbar) sys.style.display = "none";
+          else sys.style.display = "";
+        } else {
+          sys.style.display = "";
+          sys.textContent = "App Title";
+        }
+
+        // toolbar
+        const tb = document.getElementById("toolbar");
+        if (hasToolbar) {
+          tb.hidden = false;
+          const compact = s.toolbarStyle === "unifiedCompact";
+          const expandedTb =
+            s.toolbarStyle === "expanded" ||
+            (s.toolbarStyle === "automatic" && titlebar === "default");
+          tb.className =
+            "toolbar" +
+            ((titlebar === "default" || expandedTb) &&
+            s.toolbarStyle !== "unified" &&
+            s.toolbarStyle !== "unifiedCompact"
+              ? " below-title"
+              : "");
+          tb.style.height = compact
+            ? "44px"
+            : expandedTb && titlebar === "default"
+              ? "40px"
+              : "52px";
+          tb.style.paddingLeft = compact ? "64px" : "72px";
+          if (titlebar === "default" && (expandedTb || s.toolbarStyle === "expanded")) {
+            sys.style.display = "";
+            sys.className = "sys-titlebar";
+          }
+        } else {
+          tb.hidden = true;
+        }
+
+        // separator cue on sys titlebar
+        if (!sys.classList.contains("hidden") && sys.style.display !== "none") {
+          const sep = s.titlebarSeparatorStyle || "automatic";
+          sys.style.borderBottom =
+            sep === "none"
+              ? "1px solid transparent"
+              : sep === "shadow"
+                ? "1px solid #1a222d"
+                : "1px solid #3a4658";
+        }
+
+        // panes
+        document.getElementById("side").hidden = !hasSide;
+        document.getElementById("trail").hidden = !hasTrail;
+        document
+          .getElementById("side")
+          .classList.toggle(
+            "glassish",
+            s.preset === "macos" || s.preset === "glass-sidebar" || s.preset === "glass",
+          );
+
+        // guest header
+        const gh = document.getElementById("guestHeaderEl");
+        if (s.guestHeader) {
+          gh.hidden = false;
+          gh.className = "guest-header" + (hasSide && titlebar === "hidden" ? " center-only" : "");
+          if (hasSide && titlebar === "hidden") {
+            gh.style.setProperty("--side-w", "120px");
+            gh.style.left = "120px";
+            gh.style.paddingLeft = "14px";
+          } else {
+            gh.style.left = "0";
+            gh.style.paddingLeft = "87px";
+          }
+        } else {
+          gh.hidden = true;
+        }
+
+        // titleband
+        const te = document.getElementById("titlebandEl");
+        if (s.titleband) {
+          te.hidden = false;
+          te.className = "titleband" + (s.titlebandH === "fit" ? " fit" : "");
+          te.innerHTML =
+            s.titlebandH === "fit"
+              ? `<span class="kicker">kicker</span><span>Native title</span><span class="kicker">detail line</span>`
+              : `<span class="kicker">kicker</span>Native title`;
+        } else {
+          te.hidden = true;
+        }
+
+        // content pad
+        const content = document.getElementById("content");
+        content.classList.toggle(
+          "pad-top",
+          titlebar !== "default" || hasToolbar || s.guestHeader || s.titleband,
+        );
+        content.classList.toggle("plate", s.preset !== "glass" && s.preset !== "glass-hud");
+        content.textContent = s.plannedPanel
+          ? "Planned panel window (palette / IME / HUD). Analogy only — true borderless styleMask / NSPanel not exported on the main shell."
+          : hasSide && titlebar === "hidden"
+            ? "Center column. Lights are over the sidebar — do not pad this header with window safeArea.l."
+            : titlebar === "hidden"
+              ? "Chromeless content under guest strip (SAFE t≈52 l≈87 when mount is at window lead). Use holt/components ChromelessHeader."
+              : titlebar === "transparent"
+                ? "Content may scroll under the transparent titleband / toolbar."
+                : "Ordinary titled content below the system chrome.";
+
+        // preset buttons active
+        document.querySelectorAll("button.preset").forEach((b) => {
+          b.classList.toggle("active", b.dataset.id === matchActiveRecipeId(s, caps));
+        });
+      }
+
+      function matchActiveRecipeId(s, caps) {
+        if (s.plannedPanel) return "panel-planned";
+        if (s.toolbarStyle === "unifiedCompact" && caps.includes("toolbar"))
+          return "compact-toolbar";
+        const name = matchRecipe(s, caps);
+        if (name.includes("Chromeless +")) return "chromeless-side";
+        if (name.includes("Chromeless")) return "chromeless";
+        if (name.includes("macOS")) return "macos";
+        if (name.includes("Whole-window") || name === "glass") return "glass";
+        if (name.includes("Titled + toolbar")) return "titled-toolbar";
+        if (name.includes("LEGACY")) return "legacy";
+        if (name.includes("Opaque") || name.includes("no toolbar")) return "opaque";
+        return "";
+      }
+
+      // wire
+      const presetsEl = document.getElementById("presets");
+      RECIPES.forEach((r) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = r.planned ? "preset planned" : "preset";
+        b.dataset.id = r.id;
+        b.textContent = r.label;
+        b.title = r.planned
+          ? "Planned NSPanel / styleMask recipe — not a HostBoot export"
+          : r.label;
+        b.addEventListener("click", () => r.apply());
+        presetsEl.appendChild(b);
+      });
+      document
+        .getElementById("reset")
+        .addEventListener("click", () => RECIPES.find((r) => r.id === "chromeless").apply());
+      Object.values(els).forEach((el) =>
+        el.addEventListener("change", () => {
+          // Manual tweaks leave the planned panel design card.
+          plannedPanel = false;
+          if (el === els.emptyCaps && els.emptyCaps.checked) {
+            // show LEGACY path clearly
+          }
+          if (el === els.preset && els.preset.value && PRESET_EXPAND[els.preset.value]) {
+            // soft-sync titlebar from preset unless user is exploring — still allow override
+            els.titlebarStyle.value = PRESET_EXPAND[els.preset.value].titlebarStyle;
+            if (String(els.preset.value).startsWith("glass")) {
+              els.transparent.checked = true;
+              if (PRESET_EXPAND[els.preset.value].material) {
+                els.windowMaterial.value = PRESET_EXPAND[els.preset.value].material;
+              }
+            }
+          }
+          render();
+        }),
+      );
+
+      RECIPES.find((r) => r.id === "chromeless").apply();
+    </script>
+  </body>
+</html>

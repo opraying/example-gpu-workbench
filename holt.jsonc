@@ -1,0 +1,24 @@
+// Holt declarative project manifest (`example-gpu-workbench`, standalone example)
+{
+  "name": "example-gpu-workbench",
+  "id": "dev.verx.example.gpu-workbench",
+  "title": "Verx: GPU Workbench",
+  "version": "0.1.0",
+  "entry": "main.tsx",
+  "output": "example-gpu-workbench-main",
+  "routes": "app",
+  "platforms": [
+    "macos"
+  ],
+  "window": [
+    1180,
+    760
+  ],
+  "chrome": {
+    "chromeCaps": [
+      "glass"
+    ],
+    "titlebarStyle": "hidden",
+    "transparent": true
+  }
+}
