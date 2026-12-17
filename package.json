@@ -8,13 +8,13 @@
     "@typegpu/noise": "0.12.1",
     "@typegpu/sdf": "0.12.1",
     "@typegpu/three": "0.12.1",
-    "@verx/typegpu": "file:../holt/exports/typegpu",
-    "@verx/webgpu": "file:../holt/exports/webgpu",
-    "effect": "file:../holt/vendor/effect",
+    "@verx/typegpu": "file:../../boom/holt/exports/typegpu",
+    "@verx/webgpu": "file:../../boom/holt/exports/webgpu",
+    "effect": "file:../../boom/holt/vendor/effect",
     "solid-js": "^1.9",
     "three": "0.186.0",
     "typegpu": "^0.12.7",
-    "verx": "file:../holt/exports/verx",
+    "verx": "file:../../boom/holt/exports/verx",
     "wgpu-matrix": "3.4.0"
   }
 }

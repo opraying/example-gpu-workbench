@@ -6,7 +6,7 @@ import { describe, expect, it } from "@effect/vitest";
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { checkoutRoot } from "../../holt/scripts/paths/checkout-root.ts";
+import { checkoutRoot } from "../../../boom/holt/scripts/paths/checkout-root.ts";
 
 const appDir = fileURLToPath(new URL("..", import.meta.url));
 const root = checkoutRoot();
